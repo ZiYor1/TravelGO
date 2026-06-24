@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kelola Promo - TravelGo Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="/admin">
+                <strong>TravelGo Admin</strong>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/admin" class="btn btn-sm btn-outline-light">Kembali</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-sm btn-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mt-5">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'danger' else 'warning' if category == 'warning' else 'success' }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="booking-table-container p-4">
+                    <h3 class="mb-4">Tambah Promo Baru</h3>
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Kode Promo</label>
+                            <input type="text" name="code" class="form-control" placeholder="Contoh: TRAVEL2024" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Diskon (%)</label>
+                            <input type="number" name="discount" class="form-control" placeholder="15" min="0" max="100" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Deskripsi</label>
+                            <textarea name="description" class="form-control" rows="3" placeholder="Deskripsi promo..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            Tambah Promo
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="booking-table-container p-4">
+                    <h3 class="mb-4">Daftar Promo</h3>
+                    {% if promos %}
+                    <div class="table-responsive">
+                        <table class="table table-borderless align-middle">
+                            <thead>
+                                <tr class="text-muted small text-uppercase">
+                                    <th>Kode</th>
+                                    <th>Diskon</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for promo in promos %}
+                                <tr>
+                                    <td><strong>{{ promo.code }}</strong></td>
+                                    <td>{{ promo.discount }}%</td>
+                                    <td>
+                                        <span class="badge {{ 'bg-success' if promo.is_active else 'bg-secondary' }}">
+                                            {{ 'Aktif' if promo.is_active else 'Nonaktif' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="/admin/promo/delete/{{ promo.id }}" class="btn btn-sm btn-danger" onclick="return confirm('Hapus promo?')">
+                                            Hapus
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        Belum ada promo. Tambahkan promo baru di form sebelah.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer text-center mt-5">
+        <div class="container">
+            <p>© 2026 TravelGo Admin Panel</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

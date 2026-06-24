@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Riwayat Pesanan - TravelGo</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-light shadow-sm sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">TravelGo</a>
+        <div class="d-flex align-items-center gap-3">
+          <span class="text-muted">{{ session.user_name }}</span>
+          <div class="dropdown">
+            <button
+              class="btn btn-sm btn-primary dropdown-toggle"
+              type="button"
+              data-bs-toggle="dropdown"
+            >
+              Menu
+            </button>
+            <ul class="dropdown-menu">
+              <li>
+                <a class="dropdown-item" href="{{ url_for('dashboard') }}"
+                  >Dashboard</a
+                >
+              </li>
+              <li>
+                <a class="dropdown-item" href="{{ url_for('profile') }}"
+                  >Profil</a
+                >
+              </li>
+              <li>
+                <a
+                  class="dropdown-item active"
+                  href="{{ url_for('daftar_pesanan') }}"
+                  >Riwayat Pesanan</a
+                >
+              </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <a
+                  class="dropdown-item text-danger"
+                  href="{{ url_for('logout') }}"
+                  >Logout</a
+                >
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container mt-5 mb-5">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %} {% for category, message in messages %}
+      <div
+        class="alert alert-dismissible fade show alert-{{ 'danger' if category == 'danger' else 'warning' if category == 'warning' else 'success' }}"
+        role="alert"
+      >
+        {{ message }}
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+        ></button>
+      </div>
+      {% endfor %} {% endif %} {% endwith %}
+
+      <div class="d-flex align-items-center justify-content-between mb-4">
+        <h2 class="mb-0">Riwayat Pesanan</h2>
+        <a href="/" class="btn btn-primary btn-sm">+ Pesan Baru</a>
+      </div>
+
+      <div class="booking-table-container p-4 mb-4">
+        <form
+          method="GET"
+          action="{{ url_for('daftar_pesanan') }}"
+          class="row g-3 align-items-end"
+        >
+          <div class="col-md-5">
+            <label class="form-label text-muted small">Cari Pesanan</label>
+            <input
+              type="text"
+              name="search"
+              class="form-control"
+              placeholder="Nama, asal, atau tujuan..."
+              value="{{ search_query }}"
+            />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label text-muted small">Filter Layanan</label>
+            <select name="layanan" id="layananSelect" class="form-select">
+              <option value="Semua">Semua Layanan</option>
+              <option value="Pesawat">Pesawat</option>
+              <option value="Kereta">Kereta</option>
+              <option value="Bus">Bus</option>
+              <option value="Hotel">Hotel</option>
+              <option value="Paket Wisata">Paket Wisata</option>
+            </select>
+            <script>
+              document.getElementById("layananSelect").value =
+                "{{ layanan_filter }}";
+            </script>
+          </div>
+          <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary w-100">Filter</button>
+            <a
+              href="{{ url_for('daftar_pesanan') }}"
+              class="btn btn-outline-secondary"
+              >Reset</a
+            >
+          </div>
+        </form>
+      </div>
+
+      {% if pesanan.items %}
+      <div class="booking-table-container p-4">
+        <div class="table-responsive">
+          <table class="table table-borderless align-middle">
+            <thead>
+              <tr class="text-muted small text-uppercase">
+                <th>#</th>
+                <th>Layanan</th>
+                <th>Rute</th>
+                <th>Tanggal</th>
+                <th>Penumpang</th>
+                <th>Harga</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for booking in pesanan.items %}
+              <tr>
+                <td class="text-muted small">{{ booking.id }}</td>
+                <td>
+                  <span class="badge bg-primary">{{ booking.layanan }}</span>
+                </td>
+                <td>
+                  <strong>{{ booking.asal }}</strong>
+                  <span class="text-muted">&#8594;</span>
+                  <strong>{{ booking.tujuan }}</strong>
+                </td>
+                <td>{{ booking.tanggal }}</td>
+                <td>{{ booking.penumpang }} orang</td>
+                <td>
+                  <strong>Rp {{ "{:,.0f}".format(booking.harga) }}</strong>
+                </td>
+                <td>
+                  {% if booking.status == 'Menunggu Pembayaran' %}
+                  <span class="badge bg-warning text-dark"
+                    >{{ booking.status }}</span
+                  >
+                  {% else %}
+                  <span class="badge bg-success">{{ booking.status }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="d-flex gap-1">
+                    <a
+                      href="{{ url_for('konfirmasi', id=booking.id) }}"
+                      class="btn btn-sm btn-outline-primary"
+                      >Detail</a
+                    >
+                    <a
+                      href="{{ url_for('review', booking_id=booking.id) }}"
+                      class="btn btn-sm btn-outline-secondary"
+                      >Review</a
+                    >
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      data-bs-toggle="modal"
+                      data-bs-target="#hapusModal{{ booking.id }}"
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                  <div
+                    class="modal fade"
+                    id="hapusModal{{ booking.id }}"
+                    tabindex="-1"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog modal-dialog-centered">
+                      <div class="modal-content">
+                        <div class="modal-header">
+                          <h5 class="modal-title">Hapus Pesanan</h5>
+                          <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                          ></button>
+                        </div>
+                        <div class="modal-body">
+                          Yakin ingin menghapus pesanan
+                          <strong
+                            >{{ booking.asal }} &#8594; {{ booking.tujuan
+                            }}</strong
+                          >
+                          tanggal <strong>{{ booking.tanggal }}</strong>?
+                          Tindakan ini tidak dapat dibatalkan.
+                        </div>
+                        <div class="modal-footer">
+                          <button
+                            type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal"
+                          >
+                            Batal
+                          </button>
+                          <a
+                            href="{{ url_for('hapus_pesanan', id=booking.id) }}"
+                            class="btn btn-danger"
+                            >Ya, Hapus</a
+                          >
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {% if pesanan.pages > 1 %}
+        <nav class="mt-3">
+          <ul class="pagination justify-content-center mb-0">
+            <li
+              class="page-item{{ ' disabled' if not pesanan.has_prev else '' }}"
+            >
+              <a
+                class="page-link"
+                href="{{ url_for('daftar_pesanan', page=pesanan.prev_num, layanan=layanan_filter, search=search_query) }}"
+                >&laquo; Sebelumnya</a
+              >
+            </li>
+            {% for p in pesanan.iter_pages(left_edge=1, right_edge=1,
+            left_current=2, right_current=2) %} {% if p %}
+            <li class="page-item{{ ' active' if p == pesanan.page else '' }}">
+              <a
+                class="page-link"
+                href="{{ url_for('daftar_pesanan', page=p, layanan=layanan_filter, search=search_query) }}"
+                >{{ p }}</a
+              >
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+              <span class="page-link">&#8230;</span>
+            </li>
+            {% endif %} {% endfor %}
+            <li
+              class="page-item{{ ' disabled' if not pesanan.has_next else '' }}"
+            >
+              <a
+                class="page-link"
+                href="{{ url_for('daftar_pesanan', page=pesanan.next_num, layanan=layanan_filter, search=search_query) }}"
+                >Berikutnya &raquo;</a
+              >
+            </li>
+          </ul>
+        </nav>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="booking-table-container p-5 text-center">
+        <div class="mb-4" style="font-size: 4rem">&#x1F9F3;</div>
+        <h4>Belum Ada Pesanan</h4>
+        {% if search_query or layanan_filter != 'Semua' %}
+        <p class="text-muted">Tidak ada hasil untuk filter yang dipilih.</p>
+        <a
+          href="{{ url_for('daftar_pesanan') }}"
+          class="btn btn-outline-primary"
+          >Tampilkan Semua</a
+        >
+        {% else %}
+        <p class="text-muted">
+          Anda belum memiliki pesanan. Yuk mulai perjalanan baru!
+        </p>
+        <a href="/" class="btn btn-primary">Pesan Sekarang</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

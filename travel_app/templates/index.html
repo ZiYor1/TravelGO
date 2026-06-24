@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TravelGo - Solusi Booking Tiket & Akomodasi</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body class="page-home">
+    <nav class="navbar navbar-expand-lg navbar-light shadow-sm sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">TravelGo</a>
+        <div class="nav-links d-none d-lg-flex align-items-center gap-4">
+          <a class="nav-link" href="#fitur">Fitur</a>
+          <a class="nav-link" href="#destinasi">Destinasi</a>
+          <a class="nav-link" href="#faq">FAQ</a>
+          {% if session.get('user_id') %}
+          <a class="nav-link" href="/daftar-pesanan">Riwayat</a>
+          <a class="nav-link" href="/dashboard">Dashboard</a>
+          <a class="btn btn-danger btn-sm" href="/logout"
+            >Logout ({{ session.get('user_name') }})</a
+          >
+          {% else %}
+          <a class="btn btn-outline-primary btn-sm" href="/login">Login</a>
+          <a class="btn btn-primary btn-sm" href="/register">Daftar</a>
+          {% endif %}
+        </div>
+        <button
+          class="btn btn-primary btn-sm d-lg-none"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#mobileMenu"
+          aria-controls="mobileMenu"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          Menu
+        </button>
+      </div>
+    </nav>
+
+    <div class="collapse" id="mobileMenu">
+      <div class="mobile-menu p-3 shadow-sm">
+        <a class="mobile-link" href="#fitur">Fitur</a>
+        <a class="mobile-link" href="#destinasi">Destinasi</a>
+        <a class="mobile-link" href="#faq">FAQ</a>
+        {% if session.get('user_id') %}
+        <a class="mobile-link" href="/daftar-pesanan">Riwayat</a>
+        <a class="mobile-link" href="/dashboard">Dashboard</a>
+        <a class="mobile-link text-danger" href="/logout">Logout</a>
+        {% else %}
+        <a class="mobile-link" href="/login">Login</a>
+        <a class="mobile-link" href="/register">Daftar</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="hero-bg-wrapper">
+      <div class="hero-bg-overlay"></div>
+    </div>
+
+    <main class="container" style="position: relative; z-index: 1">
+      <section class="hero">
+        <div class="row align-items-center gy-5">
+          <div class="col-lg-6">
+            <span class="hero-badge">&#9992; Platform booking profesional</span>
+            <h1 class="hero-title mt-4">
+              Kelola perjalanan Anda lebih cepat, aman, dan terpercaya.
+            </h1>
+            <p class="hero-text mt-4">
+              TravelGo membantu Anda memesan tiket pesawat, kereta, bus, hotel,
+              serta villa dalam satu aplikasi dengan dukungan promo dan layanan
+              pelanggan.
+            </p>
+            <div class="stats-grid mt-5">
+              <div class="stats-card stats-card-hero">
+                <strong>1.200+</strong>
+                <span>Rute tersedia</span>
+              </div>
+              <div class="stats-card stats-card-hero">
+                <strong>99.8%</strong>
+                <span>Transaksi sukses</span>
+              </div>
+              <div class="stats-card stats-card-hero">
+                <strong>24/7</strong>
+                <span>Dukungan pelanggan</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="hero-card p-5">
+              <h2 class="mb-4">Isi data perjalanan</h2>
+              <p class="text-muted mb-4">
+                Pilih layanan Anda dan langsung dapatkan rekomendasi tiket
+                terbaik.
+              </p>
+              <div class="service-pill-group mb-4">
+                <button
+                  type="button"
+                  class="service-pill active"
+                  data-service="Pesawat"
+                >
+                  Pesawat
+                </button>
+                <button
+                  type="button"
+                  class="service-pill"
+                  data-service="Kereta"
+                >
+                  Kereta
+                </button>
+                <button type="button" class="service-pill" data-service="Bus">
+                  Bus
+                </button>
+                <button type="button" class="service-pill" data-service="Hotel">
+                  Hotel
+                </button>
+                <button type="button" class="service-pill" data-service="Villa">
+                  Villa
+                </button>
+              </div>
+              <form id="booking" action="/submit" method="POST">
+                <div class="mb-3">
+                  <label class="form-label">Nama Lengkap</label>
+                  <input
+                    type="text"
+                    name="nama"
+                    class="form-control"
+                    placeholder="Masukkan nama Anda"
+                    required
+                  />
+                </div>
+
+                <!-- Field khusus Pesawat -->
+                <div id="fieldMaskapai" class="mb-3" style="display: none">
+                  <label class="form-label">Maskapai</label>
+                  <select
+                    name="maskapai"
+                    id="maskapaiSelect"
+                    class="form-select"
+                  >
+                    <option value="">-- Pilih Maskapai --</option>
+                    <option value="Garuda Indonesia">
+                      &#9992; Garuda Indonesia
+                    </option>
+                    <option value="Batik Air">&#9992; Batik Air</option>
+                    <option value="Lion Air">&#9992; Lion Air</option>
+                    <option value="Citilink">&#9992; Citilink</option>
+                    <option value="Super Air Jet">&#9992; Super Air Jet</option>
+                    <option value="Pelita Air">&#9992; Pelita Air</option>
+                  </select>
+                </div>
+
+                <!-- Field khusus Hotel -->
+                <div id="fieldHotel" style="display: none">
+                  <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                      <label class="form-label">Lokasi Hotel</label>
+                      <select
+                        name="lokasi_hotel"
+                        id="lokasiHotelSelect"
+                        class="form-select"
+                      >
+                        <option value="">-- Pilih Lokasi --</option>
+                        <option value="Jakarta">Jakarta</option>
+                        <option value="Bali">Bali</option>
+                        <option value="Yogyakarta">Yogyakarta</option>
+                        <option value="Surabaya">Surabaya</option>
+                        <option value="Bandung">Bandung</option>
+                        <option value="Medan">Medan</option>
+                        <option value="Makassar">Makassar</option>
+                        <option value="Semarang">Semarang</option>
+                        <option value="Lombok">Lombok</option>
+                        <option value="Labuan Bajo">Labuan Bajo</option>
+                      </select>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Nama Hotel</label>
+                      <select
+                        name="nama_hotel"
+                        id="namaHotelSelect"
+                        class="form-select"
+                      >
+                        <option value="">-- Pilih lokasi dulu --</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div
+                    id="hotelPriceInfo"
+                    class="mb-3"
+                    style="display: none"
+                  ></div>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label" id="labelAsal">Asal</label>
+                    <input
+                      type="text"
+                      name="asal"
+                      list="kotaAsalList"
+                      class="form-control"
+                      id="inputAsal"
+                      placeholder="Kota asal"
+                      required
+                    />
+                    <datalist id="kotaAsalList">
+                      <option value="Jakarta"></option>
+                      <option value="Bandung"></option>
+                      <option value="Surabaya"></option>
+                      <option value="Yogyakarta"></option>
+                      <option value="Bali"></option>
+                      <option value="Medan"></option>
+                      <option value="Makassar"></option>
+                      <option value="Semarang"></option>
+                      <option value="Malang"></option>
+                      <option value="Balikpapan"></option>
+                    </datalist>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" id="labelTujuan">Tujuan</label>
+                    <input
+                      type="text"
+                      name="tujuan"
+                      list="kotaTujuanList"
+                      class="form-control"
+                      id="inputTujuan"
+                      placeholder="Kota tujuan"
+                      required
+                    />
+                    <datalist id="kotaTujuanList">
+                      <option value="Jakarta"></option>
+                      <option value="Bandung"></option>
+                      <option value="Surabaya"></option>
+                      <option value="Yogyakarta"></option>
+                      <option value="Bali"></option>
+                      <option value="Medan"></option>
+                      <option value="Makassar"></option>
+                      <option value="Semarang"></option>
+                      <option value="Malang"></option>
+                      <option value="Balikpapan"></option>
+                    </datalist>
+                  </div>
+                </div>
+                <div class="row g-3 mt-3">
+                  <div class="col-md-4">
+                    <label class="form-label" id="labelTanggal">Tanggal</label>
+                    <input
+                      type="date"
+                      name="tanggal"
+                      class="form-control"
+                      required
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label" id="labelPenumpang"
+                      >Penumpang</label
+                    >
+                    <select name="penumpang" class="form-select" required>
+                      <option value="1">1</option>
+                      <option value="2">2</option>
+                      <option value="3">3</option>
+                      <option value="4">4</option>
+                      <option value="5">5</option>
+                      <option value="6">6</option>
+                      <option value="7">7</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label" id="labelKelas">Kelas</label>
+                    <select
+                      name="kelas"
+                      id="kelasSelect"
+                      class="form-select"
+                      required
+                    >
+                      <option value="Ekonomi">Ekonomi</option>
+                      <option value="Bisnis">Bisnis</option>
+                      <option value="VIP">VIP</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="mb-3 mt-3">
+                  <label class="form-label">Kontak</label>
+                  <input
+                    type="text"
+                    name="kontak"
+                    class="form-control"
+                    placeholder="Email atau nomor telepon"
+                    required
+                  />
+                </div>
+                <div class="row g-3 mb-3">
+                  <div class="col-md-8">
+                    <label class="form-label">Layanan</label>
+                    <select
+                      name="layanan"
+                      id="layananSelect2"
+                      class="form-select"
+                    >
+                      <option>Pesawat</option>
+                      <option>Kereta</option>
+                      <option>Bus</option>
+                      <option>Hotel</option>
+                      <option>Villa</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Kode Promo</label>
+                    <div class="input-group">
+                      <input
+                        type="text"
+                        name="promo"
+                        class="form-control"
+                        placeholder="Opsional"
+                        id="promoInput"
+                      />
+                      <button
+                        class="btn btn-outline-secondary"
+                        type="button"
+                        id="checkPromo"
+                      >
+                        Cek
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div id="promoInfo" style="display: none" class="mb-3"></div>
+                <div id="pricePreview" style="display: none" class="mb-3"></div>
+                <button type="submit" class="btn btn-primary w-100">
+                  Pesan Sekarang
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="fitur" class="mt-5">
+        <div class="section-heading mb-4">
+          <h2 class="section-title">Fitur lengkap untuk perjalanan modern</h2>
+          <p class="text-muted">
+            Sistem booking yang dirancang untuk kenyamanan pemesanan dan
+            kemudahan pengelolaan perjalanan.
+          </p>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="feature-card p-4 h-100">
+              <div class="feature-icon">
+                <svg
+                  width="24"
+                  height="24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M5 20h14v-2H5v2zm7-18L5 8h4v8h6V8h4L12 2z"
+                    fill="#5F3DC4"
+                  />
+                </svg>
+              </div>
+              <h4>Multi-layanan travel</h4>
+              <p>
+                Pesawat, kereta, bus, hotel, dan villa dapat dipesan dalam satu
+                platform.
+              </p>
+              <div class="mt-3">
+                <small class="text-warning"
+                  >⭐ Rating: {{ avg_ratings.get('Pesawat', 5.0) }}/5</small
+                >
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="feature-card p-4 h-100">
+              <div class="feature-icon">
+                <svg
+                  width="24"
+                  height="24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M5 12h14M5 16h10M7 8h10"
+                    stroke="#5F3DC4"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+              <h4>Riwayat pesanan</h4>
+              <p>Lihat dan kelola catatan perjalanan Anda kapan saja.</p>
+              <div class="mt-3">
+                <small class="text-warning"
+                  >⭐ Rating: {{ avg_ratings.get('Hotel', 5.0) }}/5</small
+                >
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="feature-card p-4 h-100">
+              <div class="feature-icon">
+                <svg
+                  width="24"
+                  height="24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M3 12h18M12 3v18"
+                    stroke="#5F3DC4"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+              <h4>Pembayaran aman</h4>
+              <p>
+                Transaksi lebih mudah dengan dukungan metode pembayaran populer.
+              </p>
+              <div class="mt-3">
+                <small class="text-warning"
+                  >⭐ Rating: {{ avg_ratings.get('Villa', 5.0) }}/5</small
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="destinasi" class="mt-5">
+        <div class="section-heading mb-4">
+          <h2 class="section-title">Destinasi favorit pelanggan</h2>
+          <p class="text-muted">
+            Destinasi populer yang sering dicari oleh pengguna TravelGo.
+          </p>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div
+              class="destination-card p-4 text-white"
+              style="
+                background-image: url(&quot;/static/jakarta-bg.jpg&quot;);
+                background-size: cover;
+                background-position: center;
+                position: relative;
+                overflow: hidden;
+                min-height: 160px;
+              "
+            >
+              <div
+                style="
+                  position: absolute;
+                  inset: 0;
+                  background: linear-gradient(
+                    145deg,
+                    rgba(11, 21, 33, 0.55),
+                    rgba(95, 61, 196, 0.55)
+                  );
+                  border-radius: inherit;
+                "
+              ></div>
+              <div style="position: relative; z-index: 1">
+                <h4>Jakarta</h4>
+                <p>5+ rute tersedia ke bandara dan stasiun utama.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div
+              class="destination-card p-4 text-white"
+              style="
+                background-image: url(&quot;/static/bali-bg.jpg&quot;);
+                background-size: cover;
+                background-position: center;
+                position: relative;
+                overflow: hidden;
+                min-height: 160px;
+              "
+            >
+              <div
+                style="
+                  position: absolute;
+                  inset: 0;
+                  background: linear-gradient(
+                    145deg,
+                    rgba(11, 21, 33, 0.45),
+                    rgba(16, 108, 200, 0.5)
+                  );
+                  border-radius: inherit;
+                "
+              ></div>
+              <div style="position: relative; z-index: 1">
+                <h4>Bali</h4>
+                <p>Paket liburan pantai, hotel, dan transportasi lengkap.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div
+              class="destination-card p-4 text-white"
+              style="
+                background-image: url(&quot;/static/yogyakarta-bg.jpg&quot;);
+                background-size: cover;
+                background-position: center;
+                position: relative;
+                overflow: hidden;
+                min-height: 160px;
+              "
+            >
+              <div
+                style="
+                  position: absolute;
+                  inset: 0;
+                  background: linear-gradient(
+                    145deg,
+                    rgba(11, 21, 33, 0.5),
+                    rgba(219, 68, 55, 0.45)
+                  );
+                  border-radius: inherit;
+                "
+              ></div>
+              <div style="position: relative; z-index: 1">
+                <h4>Yogyakarta</h4>
+                <p>Rute kereta dan pesawat populer untuk wisata budaya.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mt-5">
+        <div class="section-heading mb-4">
+          <h2 class="section-title">Kenapa pilih TravelGo?</h2>
+          <p class="text-muted">
+            Keunggulan layanan kami untuk pengalaman perjalanan yang lebih
+            profesional.
+          </p>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-3">
+            <div class="service-card p-4 h-100">
+              <h4>Booking Cepat</h4>
+              <p>Form sederhana dengan pilihan layanan lengkap.</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="service-card p-4 h-100">
+              <h4>Support 24/7</h4>
+              <p>Tim bantuan siap membantu kapan saja.</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="service-card p-4 h-100">
+              <h4>Promo & diskon</h4>
+              <p>Penawaran khusus setiap musim liburan.</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="service-card p-4 h-100">
+              <h4>Kemudahan Atur</h4>
+              <p>Simpan perjalanan dan kelola riwayat kapan pun.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" class="mt-5">
+        <div class="section-heading mb-4">
+          <h2 class="section-title">Pertanyaan yang sering ditanyakan</h2>
+          <p class="text-muted">
+            Jawaban cepat untuk membantu proses booking Anda.
+          </p>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="faq-card p-4 h-100">
+              <h5>Apa saja layanan TravelGo?</h5>
+              <p>
+                TravelGo mendukung booking tiket pesawat, kereta, bus, hotel,
+                dan villa.
+              </p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="faq-card p-4 h-100">
+              <h5>Bagaimana cara melihat riwayat pesanan?</h5>
+              <p>
+                Klik tombol Riwayat Pesanan atau kunjungi halaman riwayat untuk
+                melihat semua booking sebelumnya.
+              </p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="faq-card p-4 h-100">
+              <h5>Apakah TravelGo menyediakan dukungan pelanggan?</h5>
+              <p>
+                Ya, kami menyediakan dukungan 24/7 untuk membantu pesanan dan
+                pengembalian informasi tiket.
+              </p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="faq-card p-4 h-100">
+              <h5>Bisakah saya gunakan layanan ini untuk liburan keluarga?</h5>
+              <p>
+                Tentu. Anda dapat memilih jumlah penumpang, kelas, dan layanan
+                sesuai kebutuhan keluarga Anda.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer mt-5 py-4">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-4 text-center text-md-start mb-3 mb-md-0">
+            <span class="fw-bold" style="color: var(--primary)">TravelGo</span>
+            <span class="text-muted ms-2 small"
+              >Solusi perjalanan profesional</span
+            >
+          </div>
+          <div class="col-md-4 text-center mb-3 mb-md-0">
+            <a href="/" class="text-muted small me-3">Beranda</a>
+            <a href="#fitur" class="text-muted small me-3">Fitur</a>
+            <a href="#faq" class="text-muted small">FAQ</a>
+          </div>
+          <div class="col-md-4 text-center text-md-end">
+            <small class="text-muted"
+              >© 2026 TravelGo. Hak cipta dilindungi.</small
+            >
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+  </body>
+</html>
